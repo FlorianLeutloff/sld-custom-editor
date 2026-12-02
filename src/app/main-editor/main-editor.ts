@@ -1,6 +1,8 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { EditorComponent } from 'ngx-monaco-editor-v2';
 import { FormsModule } from '@angular/forms';
+/* @vite-ignore */
+import { XmlDocument, XsdValidator, xmlRegisterInputProvider, XmlBufferInputProvider } from "libxml2-wasm";
 import * as Monaco from 'monaco-editor';
 import * as monacoTypes from 'monaco-editor';  // only used for types
 declare var monaco: typeof monacoTypes;
@@ -28,9 +30,19 @@ export class MainEditor {
   editorOptions = { theme: 'vs-dark', language: 'xml', automaticLayout: true };
   text = `<?xml version="1.0" encoding="UTF-8"?>
 
-<sld:StyledLayerDescriptor version="1.0.0">
+<sld:StyledLayerDescriptor version="1.0.0" xmlns:sld="hiii" sld:schemaLocation="hiiiiiiiiiiiii:3">
 
 </sld:StyledLayerDescriptor>`
+
+
+  clickValidate() {
+    console.log("VALIDATE CLICK")
+    const xd = XmlDocument.fromString(this.text)
+    console.log(xd)
+
+
+
+  }
 
 
 
@@ -70,7 +82,7 @@ export class MainEditor {
       monaco.languages.registerCompletionItemProvider("xml", this.getXmlCompletionProvider(monaco, this.schemaDictionary))
       editor.layout();
     })
-    const validationWorker = new Worker("/assets/validation-worker.js",{type:"module"})
+    const validationWorker = new Worker("assets/validation-worker.js")
     console.log("Test 1")
     validationWorker.postMessage("hiiiiiiiiii")
     console.log("Test 2")
