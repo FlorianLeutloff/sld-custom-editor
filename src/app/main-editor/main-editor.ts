@@ -20,7 +20,7 @@ export class MainEditor {
 
   version: "1.0.0"|"1.1.0" = "1.0.0"
 
-  
+  validator:XsdValidator  = undefined;
 
 
   private monacoEditor!: monacoTypes.editor.IStandaloneCodeEditor;
@@ -28,19 +28,52 @@ export class MainEditor {
   public schemaDictionary = {}
 
   editorOptions = { theme: 'vs-dark', language: 'xml', automaticLayout: true };
-  text = `<?xml version="1.0" encoding="UTF-8"?>
+  text = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 
-<sld:StyledLayerDescriptor version="1.0.0" xmlns:sld="hiii" sld:schemaLocation="hiiiiiiiiiiiii:3">
+<sld:StyledLayerDescriptor version="1.0.0" xsi:schemaLocation="http://www.opengis.net/sld StyledLayerDescriptor.xsd" xmlns="http://www.opengis.net/sld" xmlns:ogc="http://www.opengis.net/ogc" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:se="http://www.opengis.net/se">
 
 </sld:StyledLayerDescriptor>`
 
 
   clickValidate() {
     console.log("VALIDATE CLICK")
-    const xd = XmlDocument.fromString(this.text)
+    const xd = XmlDocument.fromString(this.text.replaceAll("sld:",""))
+    this.validator.validate(xd);
     console.log(xd)
+    xd.dispose()
+  }
 
+  async initiateValidator() {
+    const root100 = "validation/1_0_0/"
+    const sld_100 = await this.fetchSchemasAsText(`${root100}sld/StyledLayerDescriptor.xsd`)
+    const filter_100_filter = await this.fetchSchemasAsBody(`${root100}filter/filter.xsd`)
+    const filter_100_expr = await this.fetchSchemasAsBody(`${root100}filter/expr.xsd`)
+    const filter_100_filterCapabilities = await this.fetchSchemasAsBody(`${root100}filter/filterCapabilities.xsd`)
+    const gml_100_gml = await this.fetchSchemasAsBody(`${root100}gml/gml.xsd`)
+    const gml_100_feature = await this.fetchSchemasAsBody(`${root100}gml/feature.xsd`)
+    const gml_100_geometry = await this.fetchSchemasAsBody(`${root100}gml/geometry.xsd`)
+    const xlink_100 = await this.fetchSchemasAsBody(`${root100}xlink/xlink.xsd`)
+    const xml_100 = await this.fetchSchemasAsBody(`validation/xml.xsd`)
+    const bufferInputProvider = new XmlBufferInputProvider({})
+    const sldDoc = XmlDocument.fromString(sld_100)
 
+    bufferInputProvider.addBuffer("http://www.w3.org/2001/xml.xsd",xml_100)
+    bufferInputProvider.addBuffer("http://www.w3.org/1999/xlink.xsd",xlink_100)
+    bufferInputProvider.addBuffer("http://schemas.opengis.net/filter/1.0.0/filter.xsd",filter_100_filter)
+    bufferInputProvider.addBuffer("http://schemas.opengis.net/filter/1.0.0/expr.xsd",filter_100_expr)
+    bufferInputProvider.addBuffer("filterCapabilities.xsd",filter_100_filterCapabilities)
+    bufferInputProvider.addBuffer("http://schemas.opengis.net/gml/2.1.2/geometry.xsd",gml_100_geometry)
+    bufferInputProvider.addBuffer("http://schemas.opengis.net/gml/2.1.2/gml.xsd",gml_100_gml)
+    bufferInputProvider.addBuffer("http://schemas.opengis.net/gml/2.1.2/feature.xsd",gml_100_feature)
+
+    xmlRegisterInputProvider(bufferInputProvider)
+    try {
+        this.validator = XsdValidator.fromDoc(sldDoc)
+    } catch(e) {
+        console.log("ERROR DURING VALIDATOR")
+        console.log(e)
+    }
+    return true    
 
   }
 
@@ -82,31 +115,27 @@ export class MainEditor {
       monaco.languages.registerCompletionItemProvider("xml", this.getXmlCompletionProvider(monaco, this.schemaDictionary))
       editor.layout();
     })
-    const validationWorker = new Worker("assets/validation-worker.js")
-    console.log("Test 1")
-    validationWorker.postMessage("hiiiiiiiiii")
-    console.log("Test 2")
-    validationWorker.onmessage = (message)  => {
-      console.log("RESPONSE")
-      console.log(message)
-    }
-    console.log("Test 3")
-    validationWorker.postMessage("hiiiiiiiiii")
-    console.log("Test 4")
-
+    this.initiateValidator().then((result) => {
+      console.log(result)
+    })
   }
 
 
-  async fetchSchemas(filename) {
-    const file = await fetch(`/assets/sld/1_0_0/${filename}`)
+  async fetchSchemasAsText(filepath) {
+    const file = await fetch(`/assets/${filepath}`)
     return await file.text();
 
-  }
+  }  
+
+  async fetchSchemasAsBody(filepath) {
+    const file = await fetch(`/assets/${filepath}`)
+    return await new Response(file.body).bytes()
+  }  
 
   async compileSchemaDictionary() {
-    const ogcText = await this.fetchSchemas("ogc.xsd");
-    const sldText = await this.fetchSchemas("sld.xsd");
-    const gmlText = await this.fetchSchemas("gml.xsd");
+    const ogcText = await this.fetchSchemasAsText("sld/1_0_0/ogc.xsd");
+    const sldText = await this.fetchSchemasAsText("sld/1_0_0/sld.xsd");
+    const gmlText = await this.fetchSchemasAsText("sld/1_0_0/gml.xsd");
 
     //continue replacing the xsd prefix of each element
     const ogcDocument = this.stringToXml(ogcText.replace(/xsd\:/g, ''), true).children[0];
