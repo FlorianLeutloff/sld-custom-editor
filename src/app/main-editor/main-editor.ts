@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { EditorComponent } from 'ngx-monaco-editor-v2';
 import { FormsModule } from '@angular/forms';
 /* @vite-ignore */
-import { XmlDocument, XsdValidator, xmlRegisterInputProvider, XmlBufferInputProvider } from "libxml2-wasm";
+import { XmlDocument, XsdValidator, xmlRegisterInputProvider, XmlBufferInputProvider, XmlValidateError } from "libxml2-wasm";
 import * as Monaco from 'monaco-editor';
 import * as monacoTypes from 'monaco-editor';  // only used for types
 declare var monaco: typeof monacoTypes;
@@ -38,9 +38,16 @@ export class MainEditor {
   clickValidate() {
     console.log("VALIDATE CLICK")
     const xd = XmlDocument.fromString(this.text.replaceAll("sld:",""))
-    this.validator.validate(xd);
-    console.log(xd)
-    xd.dispose()
+    try {
+      this.validator.validate(xd);
+    } catch(e) {
+      const error = e as XmlValidateError
+      console.log(error.message)
+      console.log(error.details)
+      console.log(error.name)
+    } finally {
+      xd.dispose()
+    }
   }
 
   async initiateValidator() {

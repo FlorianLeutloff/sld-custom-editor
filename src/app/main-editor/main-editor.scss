@@ -19,3 +19,14 @@
     padding: auto;
     font-size: 90%;
 }
+
+
+.validation-list {
+    border-radius: 0px;
+    border: 2px solid black;    
+    padding: 5px; 
+    height: 500px;
+    width: 90%; 
+    resize: vertical; 
+    overflow: auto;    
+}
