@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { EditorComponent } from 'ngx-monaco-editor-v2';
 import { FormsModule } from '@angular/forms';
 /* @vite-ignore */
-import { XmlDocument, XsdValidator, xmlRegisterInputProvider, XmlBufferInputProvider, XmlValidateError } from "libxml2-wasm";
+import { XmlDocument, XsdValidator, xmlRegisterInputProvider, XmlBufferInputProvider, XmlValidateError, ErrorDetail } from "libxml2-wasm";
 import * as Monaco from 'monaco-editor';
 import * as monacoTypes from 'monaco-editor';  // only used for types
 declare var monaco: typeof monacoTypes;
@@ -21,6 +21,8 @@ export class MainEditor {
   version: "1.0.0"|"1.1.0" = "1.0.0"
 
   validator:XsdValidator  = undefined;
+
+  errorList:ValidationEntry[] = []
 
 
   private monacoEditor!: monacoTypes.editor.IStandaloneCodeEditor;
@@ -48,6 +50,45 @@ export class MainEditor {
     } finally {
       xd.dispose()
     }
+  }
+  //(Element )(\'\{){1}([\d\w\.\:\/])+(\}){1}(\w*)(\'){1}
+
+  processValidationMessage(message:string) {
+
+    switch(true) {
+      case message.includes("Missing child element(s). Expected is"):
+
+
+        break;
+      case message.includes("This element is not expected"):
+
+        break;
+      default:
+        return message;
+        break;
+
+
+  
+
+    }
+  } 
+
+  processValidatorResults(errorDetails:ErrorDetail[]) {
+    for(const detail of errorDetails) {
+
+      const entry: ValidationEntry = {
+        col: detail.col,
+        level: detail.level,
+        line: detail.line,
+        action: "",
+        targetElement: "",
+        demandElements: []
+      }
+
+
+
+    }
+
   }
 
   async initiateValidator() {
