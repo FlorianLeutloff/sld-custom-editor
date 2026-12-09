@@ -47,6 +47,7 @@ export class MainEditor {
       console.log(error.message)
       console.log(error.details)
       console.log(error.name)
+      this.processValidatorResults(error.details)
     } finally {
       xd.dispose()
     }
@@ -54,26 +55,21 @@ export class MainEditor {
   //(Element )(\'\{){1}([\d\w\.\:\/])+(\}){1}(\w*)(\'){1}
 
   processValidationMessage(message:string) {
-
     switch(true) {
       case message.includes("Missing child element(s). Expected is"):
-
-
+        return "Required child-elements are missing"
         break;
       case message.includes("This element is not expected"):
-
+        return "Unknown/Wrong Element, remove the element."
         break;
       default:
         return message;
         break;
-
-
-  
-
     }
   } 
 
   processValidatorResults(errorDetails:ErrorDetail[]) {
+    this.errorList = []
     for(const detail of errorDetails) {
 
       const entry: ValidationEntry = {
@@ -85,9 +81,12 @@ export class MainEditor {
         demandElements: []
       }
 
-
-
+      const targetElementArray = detail.message.match("(Element )(\'\{){1}([\d\w\.\:\/])+(\}){1}(\w*)(\'){1}")
+      entry.targetElement = targetElementArray && targetElementArray.length > 0 ? targetElementArray[0] : "Elementfehler"
+      entry.action = this.processValidationMessage(detail.message)
+      this.errorList.push(entry);
     }
+    
 
   }
 

@@ -14,7 +14,10 @@
     <button (click)="clickValidate()">VALIDATE</button>
     <div class="validation-list">
         @for(validError of errorList; track $index) {
-
+            <div>
+                {{validError.targetElement}}
+                {{validError.action}}
+            </div>
         }
 
 
