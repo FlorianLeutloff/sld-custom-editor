@@ -68,6 +68,25 @@ export class MainEditor {
     }
   } 
 
+
+  /*
+  "Element '{http://www.opengis.net/ogc}Filter': Missing child element(s). Expected is one of ( {http://www.opengis.net/ogc}spatialOps, {http://www.opengis.net/ogc}Equals, {http://www.opengis.net/ogc}Disjoint, {http://www.opengis.net/ogc}Touches, {http://www.opengis.net/ogc}Within, {http://www.opengis.net/ogc}Overlaps, {http://www.opengis.net/ogc}Crosses, {http://www.opengis.net/ogc}Intersects, {http://www.opengis.net/ogc}Contains, {http://www.opengis.net/ogc}DWithin ).\n"
+
+  "Element '{http://www.opengis.net/sld}Rule': Missing child element(s). Expected is one of ( {http://www.opengis.net/sld}MinScaleDenominator, {http://www.opengis.net/sld}MaxScaleDenominator, {http://www.opengis.net/sld}Symbolizer, {http://www.opengis.net/sld}LineSymbolizer, {http://www.opengis.net/sld}PolygonSymbolizer, {http://www.opengis.net/sld}PointSymbolizer, {http://www.opengis.net/sld}TextSymbolizer, {http://www.opengis.net/sld}RasterSymbolizer ).\n"
+
+  */
+
+  getTargetElement(message:string) {
+    const targetElementArray = message.match(/(?:Element )(\'\{){1}([\d\w\.\:\/])+(\/)([\w]+\}){1}(\w*)(?:\'){1}/)
+    console.log(targetElementArray)
+    if(targetElementArray || targetElementArray.length > 0) {
+      const elementName = targetElementArray[targetElementArray.length-1]
+      const namespace = targetElementArray[targetElementArray.length-2].replace("}","")
+      return `${namespace}:${elementName}`
+    }
+    return ""
+  }
+
   processValidatorResults(errorDetails:ErrorDetail[]) {
     this.errorList = []
     for(const detail of errorDetails) {
@@ -80,9 +99,7 @@ export class MainEditor {
         targetElement: "",
         demandElements: []
       }
-
-      const targetElementArray = detail.message.match("(Element )(\'\{){1}([\d\w\.\:\/])+(\}){1}(\w*)(\'){1}")
-      entry.targetElement = targetElementArray && targetElementArray.length > 0 ? targetElementArray[0] : "Elementfehler"
+      entry.targetElement = this.getTargetElement(detail.message)
       entry.action = this.processValidationMessage(detail.message)
       this.errorList.push(entry);
     }
