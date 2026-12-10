@@ -847,12 +847,23 @@ export class MainEditor {
         // no need to calculate the position in the XSD schema if we are in the root element
         if (lastOpenedTag) {
           // parse the content (not cleared text) into an xml document
-          if (lastOpenedTag.isAttributeSearch) {
+          if(lastOpenedTag.isAttributeSearch) {
             textUntilPosition = textUntilPosition + ">"
+          } else {
+            //dummy element from which when reached, the parent node can be derived.
+            textUntilPosition = textUntilPosition + "sld:fakeelementfakeelementfakeelement>"
           }
+
           var xmlDoc = stringToXml(textUntilPosition, true);
           var lastChild = xmlDoc.lastElementChild;
+
           while (lastChild) {
+            if(lastChild.tagName === "SLD:FAKEELEMENTFAKEELEMENTFAKEELEMENT") {
+              const fakeNode = lastChild
+              lastChild = lastChild.parentNode
+              fakeNode.remove()
+              break;
+            }	            
             openedTags.push(lastChild.tagName);
             // if we found our last opened tag
             if (lastChild.tagName === lastOpenedTag.tagName) {
