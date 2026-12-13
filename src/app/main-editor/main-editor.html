@@ -14,9 +14,31 @@
     <button (click)="clickValidate()">VALIDATE</button>
     <div class="validation-list">
         @for(validError of errorList; track $index) {
-            <div>
-                {{validError.targetElement}}
-                {{validError.action}}
+            <div class="validation-error-box">
+                <div>
+                    
+                </div>
+                <div style="width: 100%; display: flex;">
+                    <div class="target-message-row" style="width: 30%;">
+                        <div style="margin-left: 5px;">
+                            <p style="margin: 2px; font-size: 15px"><i>Affected-Element:</i></p>
+                            <p style="margin: 2px;"> <b>{{validError.targetElement}}</b> </p>
+                        </div>
+                    </div>
+                    <div class="target-message-row" style="width: 70%;">
+                        <p style="margin: 2px; font-size: 15px"><i>Description/Required-Action:</i></p>
+                        <p style="margin: 2px;">{{validError.action}}</p>
+                    </div>
+                    @if(validError.demandElements.length > 0) {
+                        <div class="target-message-row" style="height: 50px;">
+
+                        </div>
+                    }
+                    <div>
+
+                    </div>
+                </div>
+
             </div>
         }
 

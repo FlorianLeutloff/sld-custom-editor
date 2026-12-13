@@ -28,5 +28,19 @@
     height: 500px;
     width: 90%; 
     resize: vertical; 
-    overflow: auto;    
+    overflow-y: auto;    
+    overflow-x:hidden;
+}
+
+
+.validation-error-box {
+    border: 2px solid black;  
+    margin: 2px;
+    padding: 4px;
+    font-family: 'Arial';
+}
+
+.target-message-row {
+    border: 2px solid black; 
+    margin: 2px;
 }

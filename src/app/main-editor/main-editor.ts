@@ -97,7 +97,7 @@ export class MainEditor {
         line: detail.line,
         action: "",
         targetElement: "",
-        demandElements: []
+        demandElements: ["Element1","element2","element3"]
       }
       entry.targetElement = this.getTargetElement(detail.message)
       entry.action = this.processValidationMessage(detail.message)
