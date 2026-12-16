@@ -18,23 +18,33 @@
                 <div>
                     
                 </div>
-                <div style="width: 100%; display: flex;">
-                    <div class="target-message-row" style="width: 30%;">
-                        <div style="margin-left: 5px;">
-                            <p style="margin: 2px; font-size: 15px"><i>Affected-Element:</i></p>
-                            <p style="margin: 2px;"> <b>{{validError.targetElement}}</b> </p>
+                <div style="width: 100%;">
+                    <div style="width: 100%; display: flex;">
+                        <div class="target-message-row" style="width: 30%;">
+                            <div style="margin-left: 5px;">
+                                <p style="margin: 2px; font-size: 15px"><i>Affected-Element:</i></p>
+                                <p style="margin: 2px;"> <b>{{validError.targetElement}}</b> </p>
+                            </div>
+                        </div>
+                        <div class="target-message-row" style="width: 70%;">
+                            <p style="margin: 2px; font-size: 15px"><i>Description/Required-Action:</i></p>
+                            <p style="margin: 2px;">{{validError.action}}</p>
                         </div>
                     </div>
-                    <div class="target-message-row" style="width: 70%;">
-                        <p style="margin: 2px; font-size: 15px"><i>Description/Required-Action:</i></p>
-                        <p style="margin: 2px;">{{validError.action}}</p>
-                    </div>
                     @if(validError.demandElements.length > 0) {
-                        <div class="target-message-row" style="height: 50px;">
-
+                        <div class="target-message-row" style="padding: 5px;">
+                            <div style="  display: flex; align-items: flex-end; flex-wrap: wrap;">
+                                @for(element of validError.demandElements; track $index) {
+                                    <div class="target-message-row" style="height: 15px; padding: 5px; width: fit-content;">
+                                        {{element}}
+                                    </div> 
+                                }
+                            </div>
                         </div>
                     }
                     <div>
+
+                    
 
                     </div>
                 </div>
