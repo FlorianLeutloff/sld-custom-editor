@@ -20,3 +20,8 @@ type ValidationEntry = {
     line: number;
     level: number;
 }
+
+type ErrorSuggestionData = {
+    message: string;
+    demandElements?: string[];
+}

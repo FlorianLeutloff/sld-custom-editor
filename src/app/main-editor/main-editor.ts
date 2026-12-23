@@ -40,8 +40,11 @@ export class MainEditor {
   clickValidate() {
     console.log("VALIDATE CLICK")
     const xd = XmlDocument.fromString(this.text.replaceAll("sld:",""))
+    this.errorList = []
+    console.log("Test 1")
     try {
       this.validator.validate(xd);
+
     } catch(e) {
       const error = e as XmlValidateError
       console.log(error.message)
@@ -54,16 +57,44 @@ export class MainEditor {
   }
   //(Element )(\'\{){1}([\d\w\.\:\/])+(\}){1}(\w*)(\'){1}
 
-  processValidationMessage(message:string) {
+  
+  //separator chosen from processValidationMessage
+  extractDemandElements(message:string, separator:string) {
+    const splitMessage = message.split(separator);
+    const matchResult = splitMessage[1].match(/[A-Za-z]+}[^,\s)]+/g);
+    console.log(matchResult);
+    let counter = 0;
+    if(matchResult.length > 0) {
+      while(true) {
+        if(counter == matchResult.length) {
+          return matchResult;
+        }
+        matchResult[counter] = matchResult[counter].replace("}",":");
+        counter++;        
+      }
+    }
+    return []
+  }
+
+  processValidationMessage(message:string):ErrorSuggestionData {
     switch(true) {
-      case message.includes("Missing child element(s). Expected is"):
-        return "Required child-elements are missing"
+      case message.includes("Missing child element(s). Expected is one of"):
+        return {message: "Required child-elements are missing", demandElements: this.extractDemandElements(message,"Missing child element(s). Expected is one of")}
         break;
+      case message.includes("Missing child element(s). Expected is"):
+        return {message: "Required child-elements are missing", demandElements: this.extractDemandElements(message,"Missing child element(s). Expected is")}
+        break;
+      case message.includes("This element is not expected. Expected is one of"):
+        return {message: "Disordered/Unknown/Wrong Element: A different element might be expected before this one. This element might also be wrong itself.", demandElements: this.extractDemandElements(message,"This element is not expected. Expected is one of")}
+        break;
+      case message.includes("This element is not expected. Expected is"):
+        return {message: "Disordered/Unknown/Wrong Element: A different element might be expected before this one. This element might also be wrong itself.", demandElements: this.extractDemandElements(message,"This element is not expected. Expected is")}
+        break;                
       case message.includes("This element is not expected"):
-        return "Unknown/Wrong Element, remove the element."
+        return {message: "Unknown/Wrong Element, remove the element.", demandElements: []}
         break;
       default:
-        return message;
+        return {message: message, demandElements: []};
         break;
     }
   } 
@@ -75,6 +106,8 @@ export class MainEditor {
   "Element '{http://www.opengis.net/sld}Rule': Missing child element(s). Expected is one of ( {http://www.opengis.net/sld}MinScaleDenominator, {http://www.opengis.net/sld}MaxScaleDenominator, {http://www.opengis.net/sld}Symbolizer, {http://www.opengis.net/sld}LineSymbolizer, {http://www.opengis.net/sld}PolygonSymbolizer, {http://www.opengis.net/sld}PointSymbolizer, {http://www.opengis.net/sld}TextSymbolizer, {http://www.opengis.net/sld}RasterSymbolizer ).\n"
 
   */
+
+  //Element '{http://www.opengis.net/sld}Rule': Missing child element(s). Expected is one of ( {http://www.opengis.net/sld}Name, {http://www.opengis.net/sld}Title, {http://www.opengis.net/sld}Abstract, {http://www.opengis.net/sld}LegendGraphic, {http://www.opengis.net/ogc}Filter, {http://www.opengis.net/sld}ElseFilter, {http://www.opengis.net/sld}MinScaleDenominator, {http://www.opengis.net/sld}MaxScaleDenominator, {http://www.opengis.net/sld}Symbolizer, {http://www.opengis.net/sld}LineSymbolizer ).\n
 
   getTargetElement(message:string) {
     const targetElementArray = message.match(/(?:Element )(\'\{){1}([\d\w\.\:\/])+(\/)([\w]+\}){1}(\w*)(?:\'){1}/)
@@ -100,7 +133,9 @@ export class MainEditor {
         demandElements: ["Element1","element2","element3"]
       }
       entry.targetElement = this.getTargetElement(detail.message)
-      entry.action = this.processValidationMessage(detail.message)
+      const processedMessage = this.processValidationMessage(detail.message)
+      entry.demandElements = processedMessage.demandElements;
+      entry.action = processedMessage.message;
       this.errorList.push(entry);
     }
     
