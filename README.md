@@ -1,3 +1,17 @@
+# Notes
+
+## Problems
+
+- editor/completionItemProvider needs better destroy method, duplicate entries for completionitems present after angular softly updates CSS/HTML to the browser
+  - @HostListener('window:unload') and @HostListener('window:onbeforeunload') do not seem to work that well
+  - OnDestroy alone is not sufficient
+
+
+
+
+
+
+
 # App
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.6.

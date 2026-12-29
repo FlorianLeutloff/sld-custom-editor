@@ -16,9 +16,20 @@
     height: 40px;
     width: 100px;
     background-color: white;
+    padding: auto; //useless for select element
+    font-size: 90%;
+}
+
+.version-selector:hover {
+    border-radius: 0px;
+    border: 2px solid lightblue;
+    height: 40px;
+    width: 100px;
+    background-color: lightblue;
     padding: auto;
     font-size: 90%;
 }
+
 
 
 .validation-list {

@@ -11,7 +11,7 @@
     <div class="editor-container">
         <ngx-monaco-editor [options]="editorOptions" [(ngModel)]="text" (onInit)="onEditorInit($event)" #editor style="height: 100%"></ngx-monaco-editor>
     </div>
-    <button (click)="clickValidate()">VALIDATE</button>
+    <button class="version-selector" (click)="clickValidate()">VALIDATE</button>
     <div class="validation-list">
         @for(validError of errorList; track $index) {
             <div class="validation-error-box">

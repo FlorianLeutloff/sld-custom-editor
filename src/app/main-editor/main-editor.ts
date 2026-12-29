@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, HostListener } from '@angular/core';
 import { EditorComponent } from 'ngx-monaco-editor-v2';
 import { FormsModule } from '@angular/forms';
 /* @vite-ignore */
@@ -14,7 +14,7 @@ declare var monaco: typeof monacoTypes;
   styleUrl: './main-editor.scss',
   templateUrl: './main-editor.html',
 })
-export class MainEditor {
+export class MainEditor implements OnInit, OnDestroy{
   @ViewChild("editor")
   editor!: EditorComponent;
 
@@ -29,13 +29,24 @@ export class MainEditor {
 
   public schemaDictionary = {}
 
-  editorOptions = { theme: 'vs-dark', language: 'xml', automaticLayout: true };
+  editorOptions = { theme: 'vs-lite', language: 'xml', automaticLayout: true };
   text = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 
 <sld:StyledLayerDescriptor version="1.0.0" xsi:schemaLocation="http://www.opengis.net/sld StyledLayerDescriptor.xsd" xmlns="http://www.opengis.net/sld" xmlns:ogc="http://www.opengis.net/ogc" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:se="http://www.opengis.net/se">
 
 </sld:StyledLayerDescriptor>`
 
+
+  ngOnInit(): void {
+    
+  }
+
+  ngOnDestroy(): void {
+    console.log("DESTROY!")
+    this.validator.dispose();
+    //this.monacoEditor.dispose();
+    this.editor.ngOnDestroy();
+  }  
 
   clickValidate() {
     console.log("VALIDATE CLICK")
