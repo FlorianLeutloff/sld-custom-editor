@@ -1,6 +1,6 @@
 
 
-
+@import url('https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined');
 
 .editor-container {
     padding: 5px; 
@@ -17,6 +17,15 @@
     width: 100px;
     background-color: white;
     padding: auto; //useless for select element
+    font-size: 90%;
+}
+
+.accordeon-box {
+    border-radius: 0px;
+    border: 2px solid lightblue;
+    height: 40px;
+    width: 100%;
+    background-color: white;
     font-size: 90%;
 }
 

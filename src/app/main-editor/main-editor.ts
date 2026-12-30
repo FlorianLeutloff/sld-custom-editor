@@ -3,13 +3,19 @@ import { EditorComponent } from 'ngx-monaco-editor-v2';
 import { FormsModule } from '@angular/forms';
 /* @vite-ignore */
 import { XmlDocument, XsdValidator, xmlRegisterInputProvider, XmlBufferInputProvider, XmlValidateError, ErrorDetail } from "libxml2-wasm";
+import {
+  AccordionGroup,
+  AccordionTrigger,
+  AccordionPanel,
+  AccordionContent,
+} from '@angular/aria/accordion';
 import * as Monaco from 'monaco-editor';
 import * as monacoTypes from 'monaco-editor';  // only used for types
 declare var monaco: typeof monacoTypes;
 
 
 @Component({
-  imports: [EditorComponent, FormsModule],
+  imports: [EditorComponent, FormsModule, AccordionGroup, AccordionTrigger, AccordionPanel, AccordionContent],
   selector: 'app-main-editor',
   styleUrl: './main-editor.scss',
   templateUrl: './main-editor.html',
@@ -90,10 +96,10 @@ export class MainEditor implements OnInit, OnDestroy{
   processValidationMessage(message:string):ErrorSuggestionData {
     switch(true) {
       case message.includes("Missing child element(s). Expected is one of"):
-        return {message: "Required child-elements are missing", demandElements: this.extractDemandElements(message,"Missing child element(s). Expected is one of")}
+        return {message: "Required child-elements are missing, although not all listed might be required, consult the documentation.", demandElements: this.extractDemandElements(message,"Missing child element(s). Expected is one of")}
         break;
       case message.includes("Missing child element(s). Expected is"):
-        return {message: "Required child-elements are missing", demandElements: this.extractDemandElements(message,"Missing child element(s). Expected is")}
+        return {message: "Required child-element is missing", demandElements: this.extractDemandElements(message,"Missing child element(s). Expected is")}
         break;
       case message.includes("This element is not expected. Expected is one of"):
         return {message: "Disordered/Unknown/Wrong Element: A different element might be expected before this one. This element might also be wrong itself.", demandElements: this.extractDemandElements(message,"This element is not expected. Expected is one of")}
