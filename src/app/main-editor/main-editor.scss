@@ -7,6 +7,7 @@
     height: 200px; 
     resize: vertical; 
     overflow: auto;
+    border: 2px solid lightblue;
 }
 
 
@@ -18,6 +19,11 @@
     background-color: white;
     padding: auto; //useless for select element
     font-size: 90%;
+}
+
+.validation-button {
+    font-size: 90%;
+
 }
 
 .accordeon-box {
@@ -33,6 +39,7 @@
 .accordeon-content-box {
     border-radius: 0px;
     border: 2px solid lightblue;
+    border-top: 0px;
     box-sizing: border-box;
     width: 100%;
     background-color: white;

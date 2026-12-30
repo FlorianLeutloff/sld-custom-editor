@@ -11,84 +11,86 @@
     <div class="editor-container">
         <ngx-monaco-editor [options]="editorOptions" [(ngModel)]="text" (onInit)="onEditorInit($event)" #editor style="height: 100%"></ngx-monaco-editor>
     </div>
-    <div ngAccordionGroup class="material-accordion"  [multiExpandable]="false">
-        <h3 class="accordeon-box">
-            <span ngAccordionTrigger [panel]="panel1" #trigger1="ngAccordionTrigger">
-                @if(trigger1.expanded()) {
-                    <span class="material-symbols-outlined expand-icon">keyboard_arrow_down</span>
-                } @else {
-                    <span class="material-symbols-outlined expand-icon">keyboard_arrow_up</span>
-                }
-                Validation 
-            </span>
-        </h3>
-        <div ngAccordionPanel #panel1="ngAccordionPanel">
-            <ng-template ngAccordionContent>
-                <div class="accordeon-content-box">
-                    <div ngAccordionGroup class="material-accordion" [multiExpandable]="false">
-                        <h3 class="accordeon-box">
-                            <span ngAccordionTrigger [panel]="panel2" #trigger2="ngAccordionTrigger">
-                                @if(trigger2.expanded()) {
-                                    <span class="material-symbols-outlined expand-icon">keyboard_arrow_down</span>
-                                } @else {
-                                    <span class="material-symbols-outlined expand-icon">keyboard_arrow_up</span>
-                                }
-                                Information & Help 
-                            </span>
-                        </h3>
-                        <div ngAccordionPanel #panel2="ngAccordionPanel" style="font-family: 'Arial';">
-                            <ng-template ngAccordionContent>
-                                <div class="accordeon-content-box">
-                                    <p>When clicking "VALIDATE", you will receive the first errors noted by the validator. This does not mean that these are the only errors. Therefore you should validate, fix the error and validate again to see what other errors have now been discovered.</p>
-                                    <p>Validation might describe valid elements such as "UserLayer" under "NamedLayer" as an error. UserLayer is correct, but the validator expects a specific element such as "Name" to come before "UserLayer"</p>
-                                    <p>When relying on AutoCompletion, it is unlikely that you need to remove an Element. You are most likely expected to change around the order of elements.</p>
-                                </div>
-                            </ng-template>
+    <div style="margin-top: 10px;">
+        <div ngAccordionGroup class="material-accordion"  [multiExpandable]="false">
+            <h3 class="accordeon-box">
+                <span ngAccordionTrigger [panel]="panel1" #trigger1="ngAccordionTrigger">
+                    @if(trigger1.expanded()) {
+                        <span class="material-symbols-outlined expand-icon">keyboard_arrow_down</span>
+                    } @else {
+                        <span class="material-symbols-outlined expand-icon">keyboard_arrow_up</span>
+                    }
+                    Validation 
+                </span>
+            </h3>
+            <div ngAccordionPanel #panel1="ngAccordionPanel">
+                <ng-template ngAccordionContent>
+                    <div class="accordeon-content-box">
+                        <div ngAccordionGroup class="material-accordion" [multiExpandable]="false">
+                            <h3 class="accordeon-box">
+                                <span ngAccordionTrigger [panel]="panel2" #trigger2="ngAccordionTrigger">
+                                    @if(trigger2.expanded()) {
+                                        <span class="material-symbols-outlined expand-icon">keyboard_arrow_down</span>
+                                    } @else {
+                                        <span class="material-symbols-outlined expand-icon">keyboard_arrow_up</span>
+                                    }
+                                    Information & Help 
+                                </span>
+                            </h3>
+                            <div ngAccordionPanel #panel2="ngAccordionPanel" style="font-family: 'Arial';">
+                                <ng-template ngAccordionContent>
+                                    <div class="accordeon-content-box">
+                                        <p>When clicking "VALIDATE", you will receive the first errors noted by the validator. This does not mean that these are the only errors. Therefore you should validate, fix the error and validate again to see what other errors have now been discovered.</p>
+                                        <p>Validation might describe valid elements such as "UserLayer" under "NamedLayer" as an error. UserLayer is correct, but the validator expects a specific element such as "Name" to come before "UserLayer"</p>
+                                        <p>When relying on AutoCompletion, it is unlikely that you need to remove an Element. You are most likely expected to change around the order of elements.</p>
+                                    </div>
+                                </ng-template>
+                            </div>
                         </div>
-                    </div>
-                    <div>
-                        <button class="version-selector" (click)="clickValidate()">VALIDATE</button>
-                        <div class="validation-list">
-                            @for(validError of errorList; track $index) {
-                                <div class="validation-error-box">
-                                    <div>
-                                        Column: {{validError.col}}  Level: {{validError.level}}  Line: {{validError.line}}
-                                    </div>
-                                    <div style="width: 100%;">
-                                        <div style="width: 100%; display: flex;">
-                                            <div class="target-message-row" style="width: 30%;">
-                                                <div style="margin-left: 5px;">
-                                                    <p style="margin: 2px; font-size: 15px"><i>Affected-Element:</i></p>
-                                                    <p style="margin: 2px;"> <b>{{validError.targetElement}}</b> </p>
-                                                </div>
-                                            </div>
-                                            <div class="target-message-row" style="width: 70%;">
-                                                <p style="margin: 2px; font-size: 15px"><i>Description/Required-Action:</i></p>
-                                                <p style="margin: 2px;">{{validError.action}}</p>
-                                            </div>
-                                        </div>
-                                        @if(validError.demandElements.length > 0) {
-                                            <div class="target-message-row" style="padding: 5px;">
-                                                <div style="  display: flex; align-items: flex-end; flex-wrap: wrap;">
-                                                    @for(element of validError.demandElements; track $index) {
-                                                        <div class="target-message-row" style="height: 15px; padding: 5px; width: fit-content;">
-                                                            {{element}}
-                                                        </div> 
-                                                    }
-                                                </div>
-                                            </div>
-                                        }
+                        <div>
+                            <button class="version-selector validation-button" (click)="clickValidate()" style="margin: 10px;"><b>VALIDATE</b></button>
+                            <div class="validation-list">
+                                @for(validError of errorList; track $index) {
+                                    <div class="validation-error-box">
                                         <div>
+                                            Column: {{validError.col}}  Level: {{validError.level}}  Line: {{validError.line}}
+                                        </div>
+                                        <div style="width: 100%;">
+                                            <div style="width: 100%; display: flex;">
+                                                <div class="target-message-row" style="width: 30%;">
+                                                    <div style="margin-left: 5px;">
+                                                        <p style="margin: 2px; font-size: 15px"><i>Affected-Element:</i></p>
+                                                        <p style="margin: 2px;"> <b>{{validError.targetElement}}</b> </p>
+                                                    </div>
+                                                </div>
+                                                <div class="target-message-row" style="width: 70%;">
+                                                    <p style="margin: 2px; font-size: 15px"><i>Description/Required-Action:</i></p>
+                                                    <p style="margin: 2px;">{{validError.action}}</p>
+                                                </div>
+                                            </div>
+                                            @if(validError.demandElements.length > 0) {
+                                                <div class="target-message-row" style="padding: 5px;">
+                                                    <div style="  display: flex; align-items: flex-end; flex-wrap: wrap;">
+                                                        @for(element of validError.demandElements; track $index) {
+                                                            <div class="target-message-row" style="height: 15px; padding: 5px; width: fit-content;">
+                                                                {{element}}
+                                                            </div> 
+                                                        }
+                                                    </div>
+                                                </div>
+                                            }
+                                            <div>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            }
-                        </div>              
-                    </div>
-                </div>                               
-            </ng-template>
+                                }
+                            </div>              
+                        </div>
+                    </div>                               
+                </ng-template>
+            </div>
         </div>
-    </div>
+    </div>    
 <!-- 
     <button class="version-selector" (click)="clickValidate()">VALIDATE</button>
     <div class="validation-list">
