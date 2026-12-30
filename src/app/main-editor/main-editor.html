@@ -38,9 +38,11 @@
                         </h3>
                         <div ngAccordionPanel #panel2="ngAccordionPanel" style="font-family: 'Arial';">
                             <ng-template ngAccordionContent>
-                                <p>When clicking "VALIDATE", you will receive the first errors noted by the validator. This does not mean that these are the only errors. Therefore you should validate, fix the error and validate again to see what other errors have now been discovered.</p>
-                                <p>Validation might describe valid elements such as "UserLayer" under "NamedLayer" as an error. UserLayer is correct, but the validator expects a specific element such as "Name" to come before "UserLayer"</p>
-                                <p>When relying on AutoCompletion, it is unlikely that you need to remove an Element. You are most likely expected to change around the order of elements.</p>
+                                <div class="accordeon-content-box">
+                                    <p>When clicking "VALIDATE", you will receive the first errors noted by the validator. This does not mean that these are the only errors. Therefore you should validate, fix the error and validate again to see what other errors have now been discovered.</p>
+                                    <p>Validation might describe valid elements such as "UserLayer" under "NamedLayer" as an error. UserLayer is correct, but the validator expects a specific element such as "Name" to come before "UserLayer"</p>
+                                    <p>When relying on AutoCompletion, it is unlikely that you need to remove an Element. You are most likely expected to change around the order of elements.</p>
+                                </div>
                             </ng-template>
                         </div>
                     </div>
